@@ -2,12 +2,10 @@ package com.example.http_service;
 
 import com.example.domain_autoconfig.Animal;
 import com.example.domain_autoconfig.AnimalsService;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 
@@ -15,25 +13,30 @@ import java.util.Collection;
 @ResponseBody
 class AnimalController {
 
-	private final AnimalsService animalsService;
+    private final AnimalsService animalsService;
 
-	AnimalController(AnimalsService animalsService) {
-		this.animalsService = animalsService;
-	}
+    private final Counter counter;
 
-	@GetMapping("/animals")
-	Collection<Animal> all() {
-		return this.animalsService.all();
-	}
+    AnimalController(MeterRegistry registry, AnimalsService animalsService) {
+        this.animalsService = animalsService;
+        this.counter = registry.counter("animals-requested");
+    }
 
-	@GetMapping("/animals/search")
-	Collection<Animal> search(@RequestParam String query) {
-		return this.animalsService.search(query);
-	}
+    @GetMapping("/animals")
+    Collection<Animal> all() {
+        this.counter.increment();
+        return this.animalsService.all();
 
-	@PostMapping("/animals")
-	Animal add(@RequestBody Animal animal) {
-		return this.animalsService.add(animal);
-	}
+    }
+
+    @GetMapping("/animals/search")
+    Collection<Animal> search(@RequestParam String query) {
+        return this.animalsService.search(query);
+    }
+
+    @PostMapping("/animals")
+    Animal add(@RequestBody Animal animal) {
+        return this.animalsService.add(animal);
+    }
 
 }

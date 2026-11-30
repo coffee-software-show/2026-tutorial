@@ -15,8 +15,15 @@
 * hateoas service
 * hateoas client
 * graphql service
-* spring grpc
+* grpc service
+* grpc client
 * observability (micrometer)
+  * go back to http-service
+  * add the actuator and grafana and such from initializr
+  * and add a meter
+  * show actuator
+  * show grafana
+  * show zipkin?
 * modulith
 * modulith + spring amqp (can also talk about spring kafka)
 * modulith + spring integration
