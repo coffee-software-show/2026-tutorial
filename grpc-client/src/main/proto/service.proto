@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package animals;
+
+option java_multiple_files = true;
+option java_package = "com.example.client.grpc";
+
+service AnimalsService {
+  rpc All (AllAnimalsRequest) returns (AnimalsResponse);
+  rpc Search (SearchAnimalsRequest) returns (AnimalsResponse);
+  rpc FindById (FindAnimalByIdRequest) returns (Animal);
+}
+
+message AllAnimalsRequest {
+}
+
+message SearchAnimalsRequest {
+  string query = 1;
+}
+
+message FindAnimalByIdRequest {
+  int32 id = 1;
+}
+
+message AnimalsResponse {
+  repeated Animal animals = 1;
+}
+
+message Animal {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  AnimalType type = 4;
+}
+
+enum AnimalType {
+  ANIMAL_TYPE_UNSPECIFIED = 0;
+  ANIMAL_TYPE_DOG = 1;
+  ANIMAL_TYPE_CAT = 2;
+  ANIMAL_TYPE_BIRD = 3;
+  ANIMAL_TYPE_FISH = 4;
+  ANIMAL_TYPE_REPTILE = 5;
+  ANIMAL_TYPE_OTHER = 6;
+}
