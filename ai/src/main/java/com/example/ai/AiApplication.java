@@ -5,6 +5,12 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
+import org.springframework.ai.session.compaction.TurnCountTrigger;
+import org.springframework.ai.session.compaction.WindowCompactionStrategy;
+import org.springframework.ai.session.tool.SessionRecallTools;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -17,6 +23,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -32,14 +39,21 @@ public class AiApplication {
 
     @Bean
     QuestionAnswerAdvisor questionAnswerAdvisor(VectorStore vectorStore) {
-        return QuestionAnswerAdvisor.builder(vectorStore)
+        return QuestionAnswerAdvisor
+                .builder(vectorStore) //
                 .promptTemplate(new PromptTemplate("""
+                        
                         {query}
                         
-                        the information is shown below, between lines of hyphens ("-"). 
+            			Context information is below, surrounded by ---------------------
                         
                         if there's no information, then consider skills or information in the prompt to answer it.
+                        
+                        ---------------------
+			            {question_answer_context}
+			            ---------------------
                         """))
+                //
                 .build();
     }
 
@@ -48,8 +62,10 @@ public class AiApplication {
     }
 
     @Bean
-    ApplicationRunner initializationRunner(JdbcClient jdbcClient, VectorStore vectorStore,
-                                           AnimalRepository repository) {
+    ApplicationRunner initializationRunner(JdbcClient jdbcClient, //
+                                           VectorStore vectorStore,//
+                                           AnimalRepository repository //
+    ) {
         return _ -> {
             if (this.count(jdbcClient) <= 0)
                 repository.animals().forEach(animal -> {
@@ -62,13 +78,57 @@ public class AiApplication {
 
     @Bean
     ToolCallback skillsTool() {
-        return SkillsTool.builder().addSkillsResource(new ClassPathResource("/META-INF/skills")).build();
+        return SkillsTool//
+                .builder() //
+                .addSkillsResource(new ClassPathResource("/META-INF/skills")) //
+                .build();
+    }
+
+}
+
+@Controller
+@ResponseBody
+class AdoptionAssistantController {
+
+    private final ChatClient chatClient;
+
+    AdoptionAssistantController(
+            ToolCallback skillsTool,
+            QuestionAnswerAdvisor questionAnswerAdvisor,
+            ToolCallbackProvider tcp, SessionService sessionService,
+            ChatClient.Builder chatClient
+    ) {
+        var sessionRecallTools = SessionRecallTools.builder(sessionService).build();
+        var sessionAdvisors = SessionAdvisors.builder(sessionService)
+                .compaction(new TurnCountTrigger(20), WindowCompactionStrategy.builder().lastTurns(10).build())
+                .build();
+
+        this.chatClient = chatClient //
+                .defaultSystem("""
+                        you are an ai powered assistant to help people adopt an animal from Pooch Palace, with locations in various cities including san francisco, singapore, paris, and sydney.
+                        
+                        include whatever information you source from the skills.
+                        """)
+                .defaultAdvisors(as -> as.advisors(sessionAdvisors).advisors(questionAnswerAdvisor))
+                .defaultTools(tcp, skillsTool, sessionRecallTools)
+                .build();
+    }
+
+    @GetMapping("/{user}/ask")
+    String ask(@PathVariable String user,
+               @RequestParam String question) {
+        return this.chatClient
+                .prompt(question)
+                .advisors(a -> a.param(SessionMemoryAdvisor.SESSION_ID_CONTEXT_KEY, user))
+                .call()
+                .content();
     }
 
 }
 
 @Repository
 class AnimalRepository {
+
 
     private final JdbcClient db;
 
@@ -85,35 +145,5 @@ class AnimalRepository {
 }
 
 record Animal(int id, String name, String description) {
-}
-
-@Controller
-@ResponseBody
-class AdoptionAssistantController {
-
-    private final ChatClient chatClient;
-
-    AdoptionAssistantController(
-            ToolCallback skillsTool,
-            QuestionAnswerAdvisor questionAnswerAdvisor,
-            ToolCallbackProvider tcp,
-            ChatClient.Builder chatClient) {
-        this.chatClient = chatClient //
-                .defaultSystem("""
-                        you are an ai powered assistant to help people adopt an animal from Pooch Palace, with locations in various cities including san francisco, singapore, paris, and sydney.
-                        
-                        include whatever information you source from the skills.
-                        
-                        """)
-                .defaultTools(tcp,skillsTool) //
-                .defaultAdvisors(questionAnswerAdvisor) //
-
-                .build();
-    }
-
-    @GetMapping("/ask")
-    String ask(@RequestParam String question) {
-        return this.chatClient.prompt(question).call().content();
-    }
 
 }
