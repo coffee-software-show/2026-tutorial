@@ -4,7 +4,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
 @Table // ("animal")
-record Animal(@Id Integer id, String name, String description, Type type) {
+record Animal(@Id Integer id, String name, String description, String owner, Type type) {
 
 	enum Type {
 
