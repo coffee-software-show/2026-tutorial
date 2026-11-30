@@ -21,7 +21,8 @@ public class AiSchedulerApplication {
 @Service
 class SchedulerService {
 
-	@McpTool
+	@McpTool (description = "schedule an apppoitment to pick up or adopt " +
+			"an animal from a Pooch Palace location")
 	Instant schedule(@McpToolParam int dogId) {
 		var i = Instant.now().plus(3, ChronoUnit.DAYS);
 		IO.println("scheduling " + dogId + " for " + i);
