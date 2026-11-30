@@ -13,29 +13,29 @@ import java.util.Collection;
 @ResponseBody
 class AnimalController {
 
-    private final AnimalsService animalsService;
+	private final AnimalsService animalsService;
 
-    private final Counter counter;
+	private final Counter counter;
 
-    AnimalController(MeterRegistry registry, AnimalsService animalsService) {
-        this.animalsService = animalsService;
-        this.counter = registry.counter("animals-requested");
-    }
+	AnimalController(MeterRegistry registry, AnimalsService animalsService) {
+		this.animalsService = animalsService;
+		this.counter = registry.counter("animals-requested");
+	}
 
-    @GetMapping("/animals")
-    Collection<Animal> all() {
-        this.counter.increment();
-        return this.animalsService.all();
-    }
+	@GetMapping("/animals")
+	Collection<Animal> all() {
+		this.counter.increment();
+		return this.animalsService.all();
+	}
 
-    @GetMapping("/animals/search")
-    Collection<Animal> search(@RequestParam String query) {
-        return this.animalsService.search(query);
-    }
+	@GetMapping("/animals/search")
+	Collection<Animal> search(@RequestParam String query) {
+		return this.animalsService.search(query);
+	}
 
-    @PostMapping("/animals")
-    Animal add(@RequestBody Animal animal) {
-        return this.animalsService.add(animal);
-    }
+	@PostMapping("/animals")
+	Animal add(@RequestBody Animal animal) {
+		return this.animalsService.add(animal);
+	}
 
 }

@@ -33,7 +33,6 @@
         <spring-modulith.version>2.2.0-M1</spring-modulith.version>
     </properties>
     <dependencies>
-
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-grpc-server</artifactId>

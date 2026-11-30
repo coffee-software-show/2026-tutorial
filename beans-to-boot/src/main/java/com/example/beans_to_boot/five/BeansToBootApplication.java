@@ -91,8 +91,7 @@ class DefaultAnimalRepository3 implements AnimalRepository {
 			.params(id)
 			.query(this.animalRowMapper)
 			.list()
-			.iterator()
-			.next();
+			.getFirst();
 	}
 
 	@Override
