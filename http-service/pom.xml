@@ -38,6 +38,10 @@
             <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-zipkin</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.coffeesoftware</groupId>
             <artifactId>domain-autoconfig</artifactId>
             <version>1.0.0-SNAPSHOT</version>

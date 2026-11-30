@@ -26,7 +26,6 @@ class AnimalController {
     Collection<Animal> all() {
         this.counter.increment();
         return this.animalsService.all();
-
     }
 
     @GetMapping("/animals/search")
