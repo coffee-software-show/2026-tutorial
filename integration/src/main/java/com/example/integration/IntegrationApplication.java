@@ -25,88 +25,79 @@ import java.io.File;
 @SpringBootApplication
 public class IntegrationApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(IntegrationApplication.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(IntegrationApplication.class, args);
+	}
 
-    static final String AMQP_DESTINATION = "adoptions";
+	static final String AMQP_DESTINATION = "adoptions";
 
-    static final String OBSERVABILITY_CHANNEL_NAME = "adoptionsChannel";
+	static final String OBSERVABILITY_CHANNEL_NAME = "adoptionsChannel";
 
-    @Bean
-    Binding binding(Queue queue, Exchange exchange) {
-        return BindingBuilder//
-                .bind(queue)//
-                .to(exchange)//
-                .with(AMQP_DESTINATION)//
-                .noargs();
-    }
+	@Bean
+	Binding binding(Queue queue, Exchange exchange) {
+		return BindingBuilder//
+			.bind(queue)//
+			.to(exchange)//
+			.with(AMQP_DESTINATION)//
+			.noargs();
+	}
 
-    @Bean
-    Queue queue() {
-        return QueueBuilder//
-                .durable(AMQP_DESTINATION)//
-                .build();
-    }
+	@Bean
+	Queue queue() {
+		return QueueBuilder//
+			.durable(AMQP_DESTINATION)//
+			.build();
+	}
 
-    @Bean
-    Exchange exchange() {
-        return ExchangeBuilder
-                .directExchange(AMQP_DESTINATION)
-                .build();
-    }
+	@Bean
+	Exchange exchange() {
+		return ExchangeBuilder.directExchange(AMQP_DESTINATION).build();
+	}
 
-    @Bean
-    IntegrationFlow inboundFileIntegrationFlow(
-            AmqpTemplate template, @Qualifier(OBSERVABILITY_CHANNEL_NAME) MessageChannel channel,
-            @Value("file://${HOME}/Desktop/adoptions") File inbound) {
-        var files = Files //
-                .inboundAdapter(inbound)//
-                .autoCreateDirectory(true) ; //
-        var amqp = Amqp.outboundAdapter(template) //
-                .routingKey(AMQP_DESTINATION) //
-                .exchangeName(AMQP_DESTINATION);
-        return IntegrationFlow //
-                .from(files, p ->p.poller( ps->ps.fixedDelay(1000)))//
-                .transform(new FileToStringTransformer()) //
-                .wireTap(channel) //
-                .handle(amqp) //
-                .get();
-    }
+	@Bean
+	IntegrationFlow inboundFileIntegrationFlow(AmqpTemplate template,
+			@Qualifier(OBSERVABILITY_CHANNEL_NAME) MessageChannel channel,
+			@Value("file://${HOME}/Desktop/adoptions") File inbound) {
+		var files = Files //
+			.inboundAdapter(inbound)//
+			.autoCreateDirectory(true); //
+		var amqp = Amqp.outboundAdapter(template) //
+			.routingKey(AMQP_DESTINATION) //
+			.exchangeName(AMQP_DESTINATION);
+		return IntegrationFlow //
+			.from(files, p -> p.poller(ps -> ps.fixedDelay(1000)))//
+			.transform(new FileToStringTransformer()) //
+			.wireTap(channel) //
+			.handle(amqp) //
+			.get();
+	}
 
-    @Bean
-    IntegrationFlow amqpInboundIntegrationFlow(ConnectionFactory connectionFactory) {
-        var amqpInboundAdapter = Amqp.inboundAdapter(connectionFactory, AMQP_DESTINATION);
-        return IntegrationFlow
-                .from(amqpInboundAdapter)
-                .handle(new GenericHandler<String>() {
-                    @Override
-                    public @Nullable Object handle(String payload, MessageHeaders headers) {
-                        IO.println("LOGGING: good news! got the message: " + payload);
-                        return null;
-                    }
-                })
-                .get();
-    }
+	@Bean
+	IntegrationFlow amqpInboundIntegrationFlow(ConnectionFactory connectionFactory) {
+		var amqpInboundAdapter = Amqp.inboundAdapter(connectionFactory, AMQP_DESTINATION);
+		return IntegrationFlow.from(amqpInboundAdapter).handle(new GenericHandler<String>() {
+			@Override
+			public @Nullable Object handle(String payload, MessageHeaders headers) {
+				IO.println("LOGGING: good news! got the message: " + payload);
+				return null;
+			}
+		}).get();
+	}
 
-    @Bean
-    IntegrationFlow loggingIntegrationFlow(@Qualifier(OBSERVABILITY_CHANNEL_NAME) MessageChannel channel) {
-        return IntegrationFlow
-                .from(channel)
-                .handle((payload, headers) -> {
-                    IO.println("============================================================");
-                    headers.forEach((k, v) -> IO.println(k + "::" + v));
-                    IO.println(payload);
-                    return null;
-                }) //
-                .get();
-    }
+	@Bean
+	IntegrationFlow loggingIntegrationFlow(@Qualifier(OBSERVABILITY_CHANNEL_NAME) MessageChannel channel) {
+		return IntegrationFlow.from(channel).handle((payload, headers) -> {
+			IO.println("============================================================");
+			headers.forEach((k, v) -> IO.println(k + "::" + v));
+			IO.println(payload);
+			return null;
+		}) //
+			.get();
+	}
 
-
-    @Bean(OBSERVABILITY_CHANNEL_NAME)
-    MessageChannelSpec<DirectChannelSpec, DirectChannel> observability() {
-        return MessageChannels.direct();
-    }
-
+	@Bean(OBSERVABILITY_CHANNEL_NAME)
+	MessageChannelSpec<DirectChannelSpec, DirectChannel> observability() {
+		return MessageChannels.direct();
+	}
 
 }

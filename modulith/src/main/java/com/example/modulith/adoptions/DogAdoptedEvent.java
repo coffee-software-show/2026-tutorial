@@ -24,33 +24,27 @@ public record DogAdoptedEvent(int dogId) {
 @Configuration
 class ModulithEventExternalizationIntegrationFlow {
 
+	static final String FILES_OUTBOUND_INTEGRATION_FLOW_MESSAGE_CHANNEL = "filesOutboundIntegrationFlow";
 
-    static final String FILES_OUTBOUND_INTEGRATION_FLOW_MESSAGE_CHANNEL = "filesOutboundIntegrationFlow";
+	@Bean(FILES_OUTBOUND_INTEGRATION_FLOW_MESSAGE_CHANNEL)
+	DirectChannelSpec filesOutboundIntegrationFlow() {
+		return MessageChannels.direct();
+	}
 
-    @Bean(FILES_OUTBOUND_INTEGRATION_FLOW_MESSAGE_CHANNEL)
-    DirectChannelSpec filesOutboundIntegrationFlow() {
-        return MessageChannels.direct();
-    }
+	@Bean
+	FileWritingMessageHandlerSpec fileWritingMessageHandler(@Value("file://${HOME}/Desktop/adoptions") File out) {
+		return Files.outboundAdapter(out) //
+			.autoCreateDirectory(true); //
+	}
 
-    @Bean
-    FileWritingMessageHandlerSpec fileWritingMessageHandler(@Value("file://${HOME}/Desktop/adoptions") File out) {
-        return Files
-                .outboundAdapter(out) //
-                .autoCreateDirectory(true); //
-    }
+	@Bean
+	IntegrationFlow eventExternalizationIntegrationFlow(
+			@Qualifier(FILES_OUTBOUND_INTEGRATION_FLOW_MESSAGE_CHANNEL) MessageChannel channel,
+			FileWritingMessageHandler fileWritingMessageHandler) {
+		return IntegrationFlow.from(channel).handle((GenericHandler<DogAdoptedEvent>) (payload, headers) -> {
+			IO.println("DogAdoptedEvent received: " + payload + " " + headers);
+			return payload;
+		}).transform(new ObjectToJsonTransformer()).handle(fileWritingMessageHandler).get();
+	}
 
-    @Bean
-    IntegrationFlow eventExternalizationIntegrationFlow(
-            @Qualifier(FILES_OUTBOUND_INTEGRATION_FLOW_MESSAGE_CHANNEL) MessageChannel channel,
-            FileWritingMessageHandler fileWritingMessageHandler) {
-        return IntegrationFlow
-                .from(channel)
-                .handle((GenericHandler<DogAdoptedEvent>) (payload, headers) -> {
-                    IO.println("DogAdoptedEvent received: " + payload + " " + headers);
-                    return payload;
-                })
-                .transform(new ObjectToJsonTransformer())
-                .handle(fileWritingMessageHandler)
-                .get();
-    }
 }
