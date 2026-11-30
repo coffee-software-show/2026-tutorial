@@ -1,6 +1,6 @@
 package com.example.grpc_client;
 
-import com.example.client.grpc.AnimalsServiceGrpc;
+import com.example.animals.AnimalsServiceGrpc;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.grpc.client.ImportGrpcClients;

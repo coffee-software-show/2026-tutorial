@@ -1,10 +1,10 @@
 package com.example.grpc_client;
 
-import com.example.client.grpc.AllAnimalsRequest;
-import com.example.client.grpc.Animal;
-import com.example.client.grpc.AnimalsServiceGrpc;
-import com.example.client.grpc.FindAnimalByIdRequest;
-import com.example.client.grpc.SearchAnimalsRequest;
+import com.example.animals.AllAnimalsRequest;
+import com.example.animals.Animal;
+import com.example.animals.AnimalsServiceGrpc;
+import com.example.animals.FindAnimalByIdRequest;
+import com.example.animals.SearchAnimalsRequest;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.springframework.stereotype.Component;

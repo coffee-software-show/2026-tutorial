@@ -3,7 +3,7 @@ syntax = "proto3";
 package animals;
 
 option java_multiple_files = true;
-option java_package = "com.example.client.grpc";
+option java_package = "com.example.animals";
 
 service AnimalsService {
   rpc All (AllAnimalsRequest) returns (AnimalsResponse);
