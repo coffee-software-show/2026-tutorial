@@ -25,35 +25,34 @@ import java.util.Objects;
 @SpringBootApplication
 public class HttpClientApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(HttpClientApplication.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(HttpClientApplication.class, args);
+	}
 
-    // @Bean
-    InetAddressFilter inetAddressFilter () {
-        return InetAddressFilter.none() ;
-    }
+	// @Bean
+	InetAddressFilter inetAddressFilter() {
+		return InetAddressFilter.none();
+	}
 
 }
 
 @Component
 class AnimalsClient {
 
-    private final Traverson traverson = new Traverson(
-            URI.create("http://localhost:8081/"), MediaTypes.HAL_JSON);
+	private final Traverson traverson = new Traverson(URI.create("http://localhost:8081/"), MediaTypes.HAL_JSON);
 
-    Collection<Animal> animals() {
-        var animals = traverson
-                .follow("animals")
-                .toObject(new ParameterizedTypeReference<CollectionModel<EntityModel<Animal>>>() {});
-        return Objects.requireNonNull(animals)//
-                .getContent()
-                .stream()
-                .map(EntityModel::getContent)
-                .toList();
+	Collection<Animal> animals() {
+		var animals = traverson.follow("animals")
+			.toObject(new ParameterizedTypeReference<CollectionModel<EntityModel<Animal>>>() {
+			});
+		return Objects.requireNonNull(animals)//
+			.getContent()
+			.stream()
+			.map(EntityModel::getContent)
+			.toList();
 
+	}
 
-    }
 }
 
 record Animal(String name, String description, int id) {
@@ -69,8 +68,9 @@ class AnimalsClientController {
 	}
 
 	@GetMapping("/animals.html")
-    String animals(Model mav) {
-        mav.addAttribute("animals", this.animalsClient.animals());
-        return "animals";
-    }
+	String animals(Model mav) {
+		mav.addAttribute("animals", this.animalsClient.animals());
+		return "animals";
+	}
+
 }

@@ -14,43 +14,42 @@ import java.util.stream.Collectors;
 @Transactional
 class AnimalsService {
 
-    private final AnimalRepository animalRepository;
+	private final AnimalRepository animalRepository;
 
-    private final AnimalSearchRepository animalSearchRepository;
+	private final AnimalSearchRepository animalSearchRepository;
 
-    AnimalsService(AnimalRepository animalRepository, AnimalSearchRepository animalSearchRepository) {
-        this.animalRepository = animalRepository;
-        this.animalSearchRepository = animalSearchRepository;
-    }
+	AnimalsService(AnimalRepository animalRepository, AnimalSearchRepository animalSearchRepository) {
+		this.animalRepository = animalRepository;
+		this.animalSearchRepository = animalSearchRepository;
+	}
 
-    Collection<Animal> all() {
-        return this.animalRepository.findAll();
-    }
+	Collection<Animal> all() {
+		return this.animalRepository.findAll();
+	}
 
-    Collection<Animal> search(String query) {
-        var ranked = this.animalSearchRepository.search(query)
-                .stream()
-                .map(AnimalDocument::id)
-                .map(Integer::valueOf)
-                .toList();
-        if (ranked.isEmpty())
-            return List.of();
-        var byId = this.animalRepository.findAllById(ranked)
-                .stream()
-                .collect(Collectors.toMap(Animal::id, Function.identity()));
-        return ranked.stream().map(byId::get).filter(Objects::nonNull).toList();
-    }
+	Collection<Animal> search(String query) {
+		var ranked = this.animalSearchRepository.search(query)
+			.stream()
+			.map(AnimalDocument::id)
+			.map(Integer::valueOf)
+			.toList();
+		if (ranked.isEmpty())
+			return List.of();
+		var byId = this.animalRepository.findAllById(ranked)
+			.stream()
+			.collect(Collectors.toMap(Animal::id, Function.identity()));
+		return ranked.stream().map(byId::get).filter(Objects::nonNull).toList();
+	}
 
-    Animal add(Animal animal) {
-        var saved = this.animalRepository.save(animal);
-        this.animalSearchRepository.save(AnimalDocument.from(saved), RefreshPolicy.IMMEDIATE);
-        return saved;
-    }
+	Animal add(Animal animal) {
+		var saved = this.animalRepository.save(animal);
+		this.animalSearchRepository.save(AnimalDocument.from(saved), RefreshPolicy.IMMEDIATE);
+		return saved;
+	}
 
-    void deleteAll() {
-        this.animalRepository.deleteAll();
-        this.animalSearchRepository.deleteAll(RefreshPolicy.IMMEDIATE);
-    }
-
+	void deleteAll() {
+		this.animalRepository.deleteAll();
+		this.animalSearchRepository.deleteAll(RefreshPolicy.IMMEDIATE);
+	}
 
 }

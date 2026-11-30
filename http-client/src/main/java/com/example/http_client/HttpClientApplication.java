@@ -16,44 +16,39 @@ import org.springframework.web.service.registry.ImportHttpServices;
 import java.net.InetAddress;
 import java.util.Collection;
 
-@ImportHttpServices (AnimalsClient.class)
+@ImportHttpServices(AnimalsClient.class)
 @SpringBootApplication
 public class HttpClientApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(HttpClientApplication.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(HttpClientApplication.class, args);
+	}
 
-    // @Bean
-    InetAddressFilter inetAddressFilter () {
-        return InetAddressFilter.none() ;
-    }
+	// @Bean
+	InetAddressFilter inetAddressFilter() {
+		return InetAddressFilter.none();
+	}
 
 }
 
 interface AnimalsClient {
 
-    @GetExchange ("http://localhost:8081/animals")
-    Collection<Animal> animals();
+	@GetExchange("http://localhost:8081/animals")
+	Collection<Animal> animals();
+
 }
 
 /*
-@Component
-class AnimalsClient {
-
-    private final RestClient http;
-
-    AnimalsClient(RestClient.Builder http) {
-        this.http = http.build();
-    }
-
-    Collection<Animal> animals() {
-        return this.http.get()
-                .uri("http://localhost:8081/animals")
-                .retrieve()
-                .body(new ParameterizedTypeReference<Collection<Animal>>() {});
-    }
-} */
+ * @Component class AnimalsClient {
+ *
+ * private final RestClient http;
+ *
+ * AnimalsClient(RestClient.Builder http) { this.http = http.build(); }
+ *
+ * Collection<Animal> animals() { return this.http.get()
+ * .uri("http://localhost:8081/animals") .retrieve() .body(new
+ * ParameterizedTypeReference<Collection<Animal>>() {}); } }
+ */
 
 record Animal(String name, String description, int id) {
 }
@@ -68,8 +63,9 @@ class AnimalsClientController {
 	}
 
 	@GetMapping("/animals.html")
-    String animals(Model mav) {
-        mav.addAttribute("animals", this.animalsClient.animals());
-        return "animals";
-    }
+	String animals(Model mav) {
+		mav.addAttribute("animals", this.animalsClient.animals());
+		return "animals";
+	}
+
 }

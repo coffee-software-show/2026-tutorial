@@ -24,11 +24,12 @@ import java.util.Set;
 
 interface AnimalRepository {
 
-    Collection<Animal> findAll();
+	Collection<Animal> findAll();
 
-    Animal save(String name, String description, Animal.Type type);
+	Animal save(String name, String description, Animal.Type type);
 
-    void deleteAll();
+	void deleteAll();
+
 }
 
 // Spring Boot
@@ -36,111 +37,101 @@ interface AnimalRepository {
 @ImportRuntimeHints(BeansToBootApplication.Hints.class)
 public class BeansToBootApplication {
 
-    static void main(String[] args) {
-        SpringApplication.run(BeansToBootApplication.class, args);
-    }
+	static void main(String[] args) {
+		SpringApplication.run(BeansToBootApplication.class, args);
+	}
 
-    static void test(AnimalRepository repository) {
+	static void test(AnimalRepository repository) {
 
-        repository.deleteAll();
+		repository.deleteAll();
 
-        var fido = repository.save("Fido", "A friendly dog", Animal.Type.DOG);
-        var rex = repository.save("Rex", "A friendly dog", Animal.Type.DOG);
-        var garfield = repository.save("Garfield", "A friendly dog", Animal.Type.CAT);
+		var fido = repository.save("Fido", "A friendly dog", Animal.Type.DOG);
+		var rex = repository.save("Rex", "A friendly dog", Animal.Type.DOG);
+		var garfield = repository.save("Garfield", "A friendly dog", Animal.Type.CAT);
 
-        for (var a : Set.of(fido, rex, garfield))
-            IO.println(a);
+		for (var a : Set.of(fido, rex, garfield))
+			IO.println(a);
 
-        IO.println("===================================");
-        repository.findAll().forEach(IO::println);
-    }
+		IO.println("===================================");
+		repository.findAll().forEach(IO::println);
+	}
 
-    @EventListener
-    void after(ContextRefreshedEvent contextRefreshedEvent) {
-        IO.println("application context refreshed " + contextRefreshedEvent);
-    }
+	@EventListener
+	void after(ContextRefreshedEvent contextRefreshedEvent) {
+		IO.println("application context refreshed " + contextRefreshedEvent);
+	}
 
-    @Bean
-    ApplicationRunner runner(AnimalRepository repository) {
-        return _ -> test(repository);
-    }
+	@Bean
+	ApplicationRunner runner(AnimalRepository repository) {
+		return _ -> test(repository);
+	}
 
-    @Bean
-    JdbcPostgresDialect jdbcPostgresDialect() {
-        return JdbcPostgresDialect.INSTANCE;
-    }
+	@Bean
+	JdbcPostgresDialect jdbcPostgresDialect() {
+		return JdbcPostgresDialect.INSTANCE;
+	}
 
-    static class Hints implements RuntimeHintsRegistrar {
+	static class Hints implements RuntimeHintsRegistrar {
 
-        @Override
-        public void registerHints(RuntimeHints hints, @Nullable ClassLoader classLoader) {
-            hints.reflection().registerType(TypeReference.of("com.google.protobuf.ExtensionRegistry"),
-                    MemberCategory.values());
-        }
-    }
+		@Override
+		public void registerHints(RuntimeHints hints, @Nullable ClassLoader classLoader) {
+			hints.reflection()
+				.registerType(TypeReference.of("com.google.protobuf.ExtensionRegistry"), MemberCategory.values());
+		}
 
+	}
 
 }
 
 record Animal(int id, String name, String description, Type type) {
 
-    enum Type {
-        DOG,
-        CAT,
-        BIRD,
-        FISH,
-        REPTILE,
-        OTHER
-    }
+	enum Type {
+
+		DOG, CAT, BIRD, FISH, REPTILE, OTHER
+
+	}
 }
 
 @Repository
 @Transactional
 class DefaultAnimalRepository3 implements AnimalRepository {
 
-    private final JdbcClient jdbcClient;
+	private final JdbcClient jdbcClient;
 
-    private final RowMapper<Animal> animalRowMapper = (rs, _) -> new Animal(
-            rs.getInt("id"),
-            rs.getString("name"),
-            rs.getString("description"),
-            Animal.Type.valueOf(rs.getString("type")));
+	private final RowMapper<Animal> animalRowMapper = (rs, _) -> new Animal(rs.getInt("id"), rs.getString("name"),
+			rs.getString("description"), Animal.Type.valueOf(rs.getString("type")));
 
-    DefaultAnimalRepository3(JdbcClient jdbcClient) {
-        this.jdbcClient = jdbcClient;
-    }
+	DefaultAnimalRepository3(JdbcClient jdbcClient) {
+		this.jdbcClient = jdbcClient;
+	}
 
-    @Override
-    public Collection<Animal> findAll() {
-        return this.jdbcClient
-                .sql("select * from animal order by id")
-                .params()
-                .query(this.animalRowMapper)
-                .list();
-    }
+	@Override
+	public Collection<Animal> findAll() {
+		return this.jdbcClient.sql("select * from animal order by id").params().query(this.animalRowMapper).list();
+	}
 
-    private Animal findById(int id) {
-        return this.jdbcClient
-                .sql("select * from animal where id =? ")
-                .params(id)
-                .query(this.animalRowMapper)
-                .list().iterator().next();
-    }
+	private Animal findById(int id) {
+		return this.jdbcClient.sql("select * from animal where id =? ")
+			.params(id)
+			.query(this.animalRowMapper)
+			.list()
+			.iterator()
+			.next();
+	}
 
-    @Override
-    public Animal save(String name, String description, Animal.Type type) {
-        var gkh = new GeneratedKeyHolder();
-        this.jdbcClient
-                .sql("INSERT INTO animal (name, description, type) VALUES (?, ?, ?)")
-                .params(name, description, type.name())
-                .update(gkh);
-        return this.findById(((Number) gkh.getKeys().get("id")).intValue());
+	@Override
+	public Animal save(String name, String description, Animal.Type type) {
+		var gkh = new GeneratedKeyHolder();
+		this.jdbcClient.sql("INSERT INTO animal (name, description, type) VALUES (?, ?, ?)")
+			.params(name, description, type.name())
+			.update(gkh);
+		return this.findById(((Number) gkh.getKeys().get("id")).intValue());
 
-    }
+	}
 
-    @Override
-    public void deleteAll() {
-        this.jdbcClient.sql("delete from animal").update();
-    }
+	@Override
+	public void deleteAll() {
+		this.jdbcClient.sql("delete from animal").update();
+	}
+
 }
-

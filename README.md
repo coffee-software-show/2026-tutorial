@@ -1,13 +1,43 @@
 # 2026 Tutorial
 
 
+## To Do
+* desk check
+* beans to boot
+* data 
+* batch
+* autoconfig to extract out domain
+  * introduce autoconfig
+  * introduce `EnvironmentPostProcessor`
+  * introduce 
+* http service
+* http client
+* hateoas service
+* hateoas client
+* graphql service
+* spring grpc
+* observability (micrometer)
+* modulith
+* modulith + spring amqp (can also talk about spring kafka)
+* modulith + spring integration
+* integration (spring boarding off modulith)
+* AI
+* Spring Cloud (gateway, retry, service registration and discovery, client side load balancing)
+* security
+* oauth
+* spring auth server
+* kotlin + spring
+* KMP
+
+
+
 ## Why This Video?
 
 - i'm often asked if they can recommend a good tutorial or training. I can. it's these end-to-ends. 
 - is this stuff still relevant in the age of AI? 
 - more than ever! 
-- lot's of code doesnt mean better code 
-- somebody needs to know waht good looks like. u need to know what ur looking for. u may not remember every little thing, but u need to know whats possible.
+- lots of code doesn't mean better code 
+- somebody needs to know what good looks like. u need to know what ur looking for. u may not remember every little thing, but u need to know whats possible.
 - ths video is a breadth-first look at building production-worthy systems and services with Spring 
 - watch all of it, and emerge with a familiarity with a good chunk of the spring landscape. not all of it, of course, but a lot.
 
@@ -21,7 +51,7 @@
 - Testcontainers && Docker compose
 
 
-## beans to boot
+## Beans to Boot
 
 uses: postgres (pgvector), data jdbc, flyway, actuator, opentelemetry, docker compose support,
 notes: we need to have a table called animals in which we find just a few records. we'll need to load a bunch manually,
@@ -36,6 +66,9 @@ later using batch. make sure to pre-define this sql file and sql table so we can
 - Start.spring.io
 - auto configuration
 - Starters
+
+## Initializing the Database with Spring Batch
+
 
 ### notes
 
