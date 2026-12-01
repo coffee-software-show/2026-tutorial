@@ -29,7 +29,9 @@
 * modulith + spring integration
 * integration (spring boarding off modulith)
 * AI
-* Spring Cloud (gateway, retry, service registration and discovery, client side load balancing)
+
+// ive got code for everything before this section
+* Spring Cloud (gateway, config, retry, service registration and discovery, client side load balancing)
 * security
 * oauth
 * spring auth server
